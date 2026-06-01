@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Jonah's Game Stash</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-alt: #151b30;
+      --accent: #4fd1c5;
+      --accent-soft: rgba(79, 209, 197, 0.15);
+      --text: #f7fafc;
+      --muted: #a0aec0;
+      --danger: #f56565;
+      --card: #1a2238;
+      --border: #2d3748;
+      --radius: 10px;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --favorite: #f6e05e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1a365d 0, #0b1020 45%, #050712 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.2rem 1.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.7));
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      white-space: nowrap;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #f6e05e, #ed8936 40%, #dd6b20 70%, #2d3748 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a202c;
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: 0 0 18px rgba(246, 224, 94, 0.6);
+    }
+
+    .logo-text-main {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-text-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .search-container {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      max-width: 520px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7);
+    }
+
+    .search-container input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .search-icon {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .search-container input::placeholder {
+      color: #64748b;
+    }
+
+    .panic-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: right;
+      min-width: 150px;
+    }
+
+    .panic-hint span {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 1.5rem;
+      padding: 1.5rem 1.8rem 2rem;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .panic-hint {
+        text-align: left;
+      }
+    }
+
+    .sidebar {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius);
+      padding: 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      height: fit-content;
+      position: sticky;
+      top: 80px;
+    }
+
+    .sidebar h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .category-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      outline: none;
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .category-btn span {
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+
+    .category-btn:hover {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .category-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(79, 209, 197, 0.7);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .sidebar-footer {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px dashed rgba(148, 163, 184, 0.4);
+      padding-top: 0.7rem;
+    }
+
+    .sidebar-footer strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .content-header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.04em;
+    }
+
+    .content-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #48bb78;
+      box-shadow: 0 0 8px rgba(72, 187, 120, 0.7);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .game-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.55);
+      border-color: rgba(79, 209, 197, 0.7);
+    }
+
+    .game-thumb {
+      position: relative;
+      padding-top: 60%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+
+    .game-thumb::after {
+      content: "PLAY";
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: var(--muted);
+    }
+
+    .favorite-btn {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      border: none;
+      outline: none;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 999px;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--muted);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .favorite-btn span.icon {
+      color: var(--muted);
+    }
+
+    .favorite-btn.favorited {
+      border-color: var(--favorite);
+      color: var(--favorite);
+    }
+
+    .favorite-btn.favorited span.icon {
+      color: var(--favorite);
+    }
+
+    .game-body {
+      padding: 0.7rem 0.8rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      cursor: default;
+    }
+
+    .game-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .game-category-pill {
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(79, 209, 197, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(79, 209, 197, 0.4);
+      font-size: 0.7rem;
+    }
+
+    .game-players {
+      font-size: 0.7rem;
+      color: #a0aec0;
+    }
+
+    .game-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .no-results {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .favorites-section {
+      margin-top: 0.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 0.7rem 0.9rem;
+    }
+
+    .favorites-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .favorites-header h2 {
+      font-size: 0.95rem;
+    }
+
+    .favorites-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    .favorite-chip {
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(246, 224, 94, 0.12);
+      border: 1px solid rgba(246, 224, 94, 0.7);
+      color: var(--favorite);
+      cursor: pointer;
+    }
+
+    .favorites-empty {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .player-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .player-modal {
+      width: min(960px, 96vw);
+      height: min(620px, 80vh);
+      background: #020617;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .player-header {
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #020617, #0f172a);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .player-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .player-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .player-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .player-close-btn {
+      border: none;
+      outline: none;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .player-close-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .player-body {
+      flex: 1;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .player-iframe-wrapper {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at top, #1e293b, #020617 60%);
+    }
+
+    .player-iframe-wrapper iframe {
+      position: absolute;
+      inset: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      border-radius: 12px;
+      border: none;
+      background: #000;
+    }
+
+    .player-footer {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(148, 163, 184, 0.4);
+      background: #020617;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .player-footer span strong {
+      color: var(--accent);
+    }
+
+    .player-footer .panic-inline {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    footer {
+      padding: 0.8rem 1.8rem 1.2rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at bottom, #1e293b 0, #020617 45%, #020617 100%);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">J</div>
+      <div>
+        <div class="logo-text-main">Jonah's Game Stash</div>
+        <div class="logo-text-sub">HTML5 stash • 500‑game vision</div>
+      </div>
+    </div>
+
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Search games by title..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="panic-hint">
+      Panic key: <span>\</span><br />
+      Instantly jumps to Google.
+    </div>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <h2>Categories</h2>
+      <div id="categoryList" class="category-list"></div>
+      <div class="sidebar-footer">
+        <strong>Tip:</strong> Use search + categories + favorites to slice through the stash fast.
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="content-header">
+        <div>
+          <h1>Featured stash</h1>
+          <p id="resultsSummary">Loading games...</p>
+        </div>
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span>HTML5 • Browser‑ready</span>
+        </div>
+      </div>
+
+      <div class="favorites-section">
+        <div class="favorites-header">
+          <h2>Top 10 favorites</h2>
+          <span style="font-size:0.8rem;color:var(--muted);">Click ★ on a game to favorite it.</span>
+        </div>
+        <div id="favoritesList" class="favorites-list"></div>
+        <div id="favoritesEmpty" class="favorites-empty" style="display:none;">
+          No favorites yet. Hit the ★ on games you love and they’ll show up here.
+        </div>
+      </div>
+
+      <div id="gameGrid" class="game-grid"></div>
+
+      <div id="noResults" class="no-results" style="display:none;">
+        No games match your search and category filter. Try clearing the search or switching categories.
+      </div>
+    </section>
+  </main>
+
+  <div id="playerBackdrop" class="player-modal-backdrop">
+    <div class="player-modal">
+      <div class="player-header">
+        <div class="player-header-left">
+          <div id="playerTitle" class="player-title">Game title</div>
+          <div id="playerSub" class="player-sub">Category • Jonah's Game Stash</div>
+        </div>
+        <button id="playerCloseBtn" class="player-close-btn">
+          ✕ Close
+        </button>
+      </div>
+      <div class="player-body">
+        <div class="player-iframe-wrapper">
+          <iframe id="playerIframe" src="" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="player-footer">
+        <span>
+          Press <strong>\</strong> anytime to trigger the <span class="panic-inline">panic jump</span> to Google.
+        </span>
+        <span>Favorites are saved on this device • Jonah's Game Stash</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Jonah's Game Stash • Host your own HTML5 files (e.g. <code>games/paperio/index.html</code>) so everything works smoothly.
+  </footer>
+
+  <script>
+    // -----------------------------
+    // GAME DATA
+    // Point url to your own working HTML5 files or allowed embeds.
+    // -----------------------------
+    const GAMES = [
+      {
+        id: "paperio",
+        title: "Paper.io",
+        category: "Action",
+        players: "120k played",
+        description: "Capture territory and outsmart other players.",
+        url: "games/paperio/index.html",
+        thumbnail: "https://paper-io.com/img/paperio-logo.png"
+      },
+      {
+        id: "slope",
+        title: "Slope",
+        category: "Arcade",
+        players: "300k played",
+        description: "Roll down an endless neon slope without falling.",
+        url: "games/slope/index.html",
+        thumbnail: "https://img.y8.com/cloud/v2-y8-thumbs-big-thumbnails-001/110/110535.jpg"
+      },
+      {
+        id: "run3",
+        title: "Run 3",
+        category: "Platformer",
+        players: "250k played",
+        description: "Run through space tunnels without falling into the void.",
+        url: "games/run3/index.html",
+        thumbnail: "https://run3.io/data/image/run3.png"
+      },
+      {
+        id: "1v1lol",
+        title: "1v1.lol",
+        category: "Shooter",
+        players: "500k played",
+        description: "Build and battle in this 1v1 arena.",
+        url: "games/1v1lol/index.html",
+        thumbnail: "https://1v1.lol/img/logo.png"
+      },
+      {
+        id: "motox3m",
+        title: "Moto X3M",
+        category: "Racing",
+        players: "200k played",
+        description: "Race through explosive stunt tracks on a dirt bike.",
+        url: "games/motox3m/index.html",
+        thumbnail: "https://motox3m.co/data/image/motox3m.png"
+      },
+      {
+        id: "shellshockers",
+        title: "Shell Shockers",
+        category: "Shooter",
+        players: "600k played",
+        description: "Multiplayer FPS where you play as an armed egg.",
+        url: "games/shellshockers/index.html",
+        thumbnail: "https://shellshock.io/img/logo.png"
+      },
+      {
+        id: "driftboss",
+        title: "Drift Boss",
+        category: "Driving",
+        players: "90k played",
+        description: "Drift around corners without falling off the platform.",
+        url: "games/driftboss/index.html",
+        thumbnail: "https://driftboss.io/data/image/driftboss.png"
+      },
+      {
+        id: "tinyfishing",
+        title: "Tiny Fishing",
+        category: "Casual",
+        players: "150k played",
+        description: "Relaxing fishing game where you upgrade your rod.",
+        url: "games/tinyfishing/index.html",
+        thumbnail: "https://tinyfishing.co/data/image/tinyfishing.png"
+      },
+      {
+        id: "basketballstars",
+        title: "Basketball Stars",
+        category: "Sports",
+        players: "210k played",
+        description: "Fast‑paced 2‑player basketball duels.",
+        url: "games/basketballstars/index.html",
+        thumbnail: "https://basketballstars.io/data/image/basketballstars.png"
+      },
+      {
+        id: "cookieclicker",
+        title: "Cookie Clicker",
+        category: "Idle",
+        players: "1M played",
+        description: "The classic incremental cookie‑baking game.",
+        url: "games/cookieclicker/index.html",
+        thumbnail: "https://orteil.dashnet.org/cookieclicker/img/perfectCookie.png"
+      }
+      // keep adding up to 500
+    ];
+
+    const CATEGORIES = ["All", ...Array.from(new Set(GAMES.map(g => g.category)))];
+
+    // -----------------------------
+    // STATE
+    // -----------------------------
+    let activeCategory = "All";
+    let searchQuery = "";
+    let favorites = loadFavorites(); // { [id]: { id, count, lastFavorited } }
+
+    // -----------------------------
+    // DOM
+    // -----------------------------
+    const categoryListEl = document.getElementById("categoryList");
+    const gameGridEl = document.getElementById("gameGrid");
+    const noResultsEl = document.getElementById("noResults");
+    const resultsSummaryEl = document.getElementById("resultsSummary");
+    const searchInputEl = document.getElementById("searchInput");
+
+    const playerBackdropEl = document.getElementById("playerBackdrop");
+    const playerIframeEl = document.getElementById("playerIframe");
+    const playerTitleEl = document.getElementById("playerTitle");
+    const playerSubEl = document.getElementById("playerSub");
+    const playerCloseBtnEl = document.getElementById("playerCloseBtn");
+
+    const favoritesListEl = document.getElementById("favoritesList");
+    const favoritesEmptyEl = document.getElementById("favoritesEmpty");
+
+    // -----------------------------
+    // FAVORITES STORAGE
+    // -----------------------------
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem("jonahsGameStashFavorites");
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch {
+        return {};
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem("jonahsGameStashFavorites", JSON.stringify(favorites));
+      } catch {
+        // ignore
+      }
+    }
+
+    function toggleFavorite(gameId) {
+      const now = Date.now();
+      if (!favorites[gameId]) {
+        favorites[gameId] = { id: gameId, count: 1, lastFavorited: now };
+      } else {
+        // toggle off if already favorited
+        delete favorites[gameId];
+      }
+      saveFavorites();
+      renderGames();
+      renderFavorites();
+    }
+
+    function isFavorited(gameId) {
+      return !!favorites[gameId];
+    }
+
+    function getTopFavorites(limit = 10) {
+      const favArray = Object.values(favorites);
+      favArray.sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return b.lastFavorited - a.lastFavorited;
+      });
+      return favArray.slice(0, limit).map(f => GAMES.find(g => g.id === f.id)).filter(Boolean);
+    }
+
+    // -----------------------------
+    // RENDERING
+    // -----------------------------
+    function renderCategories() {
+      categoryListEl.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "category-btn" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        const countSpan = document.createElement("span");
+        const count = cat === "All"
+          ? GAMES.length
+          : GAMES.filter(g => g.category === cat).length;
+        countSpan.textContent = count;
+        btn.appendChild(countSpan);
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderCategories();
+          renderGames();
+        });
+        categoryListEl.appendChild(btn);
+      });
+    }
+
+    function getFilteredGames() {
+      return GAMES.filter(game => {
+        const matchesCategory =
+          activeCategory === "All" || game.category === activeCategory;
+        const matchesSearch =
+          !searchQuery ||
+          game.title.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesSearch;
+      });
+    }
+
+    function renderGames() {
+      const filtered = getFilteredGames();
+      gameGridEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        noResultsEl.style.display = "block";
+      } else {
+        noResultsEl.style.display = "none";
+      }
+
+      filtered.forEach(game => {
+        const card = document.createElement("article");
+        card.className = "game-card";
+        card.dataset.gameId = game.id;
+
+        const thumb = document.createElement("div");
+        thumb.className = "game-thumb";
+        thumb.style.backgroundImage = game.thumbnail
+          ? `url("${game.thumbnail}")`
+          : "linear-gradient(135deg, #4fd1c5, #3182ce)";
+        thumb.addEventListener("click", () => openPlayer(game));
+
+        const favBtn = document.createElement("button");
+        favBtn.className = "favorite-btn";
+        if (isFavorited(game.id)) {
+          favBtn.classList.add("favorited");
+        }
+        favBtn.innerHTML = `<span class="icon">★</span><span>Fav</span>`;
+        favBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleFavorite(game.id);
+        });
+
+        const body = document.createElement("div");
+        body.className = "game-body";
+
+        const title = document.createElement("div");
+        title.className = "game-title";
+        title.textContent = game.title;
+
+        const meta = document.createElement("div");
+        meta.className = "game-meta";
+
+        const catPill = document.createElement("span");
+        catPill.className = "game-category-pill";
+        catPill.textContent = game.category;
+
+        const players = document.createElement("span");
+        players.className = "game-players";
+        players.textContent = game.players || "";
+
+        meta.appendChild(catPill);
+        meta.appendChild(players);
+
+        const desc = document.createElement("div");
+        desc.className = "game-desc";
+        desc.textContent = game.description || "";
+
+        body.appendChild(title);
+        body.appendChild(meta);
+        body.appendChild(desc);
+
+        card.appendChild(thumb);
+        card.appendChild(favBtn);
+        card.appendChild(body);
+
+        gameGridEl.appendChild(card);
+      });
+
+      const total = GAMES.length;
+      const shown = filtered.length;
+      const catLabel = activeCategory === "All" ? "all categories" : activeCategory;
+      const searchLabel = searchQuery ? ` • search: "${searchQuery}"` : "";
+      resultsSummaryEl.textContent = `${shown} of ${total} games shown • ${catLabel}${searchLabel}`;
+    }
+
+    function renderFavorites() {
+      favoritesListEl.innerHTML = "";
+      const top = getTopFavorites(10);
+
+      if (top.length === 0) {
+        favoritesEmptyEl.style.display = "block";
+        return;
+      }
+      favoritesEmptyEl.style.display = "none";
+
+      top.forEach(game => {
+        const chip = document.createElement("button");
+        chip.className = "favorite-chip";
+        chip.textContent = game.title;
+        chip.addEventListener("click", () => {
+          // jump to that game: open player
+          openPlayer(game);
+        });
+        favoritesListEl.appendChild(chip);
+      });
+    }
+
+    // -----------------------------
+    // PLAYER MODAL
+    // -----------------------------
+    function openPlayer(game) {
+      if (!game.url) return;
+      playerTitleEl.textContent = game.title;
+      playerSubEl.textContent = `${game.category} • Jonah's Game Stash`;
+      playerIframeEl.src = game.url;
+      playerBackdropEl.style.display = "flex";
+    }
+
+    function closePlayer() {
+      playerBackdropEl.style.display = "none";
+      playerIframeEl.src = "";
+    }
+
+    playerCloseBtnEl.addEventListener("click", closePlayer);
+    playerBackdropEl.addEventListener("click", (e) => {
+      if (e.target === playerBackdropEl) {
+        closePlayer();
+      }
+    });
+
+    // -----------------------------
+    // SEARCH
+    // -----------------------------
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim();
+      renderGames();
+    });
+
+    // -----------------------------
+    // PANIC BUTTON (BACKSLASH)
+    // -----------------------------
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "\\") {
+        window.location.href = "https://www.google.com";
+      }
+    });
+
+    // -----------------------------
+    // INIT
+    // -----------------------------
+    renderCategories();
+    renderGames();
+    renderFavorites();
+  </script>
+</body>
+</html>
